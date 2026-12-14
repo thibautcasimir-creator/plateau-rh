@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin — Plateau RH TC</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Administration — Plateau RH TC</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -16,7 +18,7 @@
     }
     body { font-family: var(--font-b); background: #141e19; min-height: 100vh; }
 
-    /* LOGIN */
+    /* CONNEXION */
     .login-wrap {
       min-height: 100vh;
       display: flex; align-items: center; justify-content: center;
@@ -34,8 +36,11 @@
       border-radius: 50%; display: flex; align-items: center; justify-content: center;
       margin: 0 auto 20px;
     }
+    /* Petit monogramme du bandeau : sans la marge du grand, qui le décalait */
+    .mono-sm { width: 40px; height: 40px; font-size: 1rem; margin: 0; flex-shrink: 0; }
     .login-card h2 { font-family: var(--font-h); font-size: 1.6rem; color: var(--forest); margin-bottom: 6px; }
-    .login-card > p { color: #999; font-size: .82rem; margin-bottom: 28px; }
+    /* Classe dédiée : l'ancien sélecteur ".login-card > p" écrasait aussi le message d'erreur (gris au lieu de rouge) */
+    .login-card .intro { color: #999; font-size: .82rem; margin-bottom: 28px; }
     input[type=password], input[type=text], textarea, select {
       width: 100%; padding: 12px 15px;
       border: 1.5px solid #e0dbd2; border-radius: 10px;
@@ -53,11 +58,11 @@
     }
     .btn-green { background: var(--forest); color: #fff; width: 100%; }
     .btn-green:hover { background: #3d6354; }
-    .err { color: #c0392b; font-size: .78rem; margin-top: 4px; }
+    .err { color: #c0392b; font-size: .78rem; margin-top: 10px; }
     .back { font-size: .76rem; color: #bbb; text-decoration: none; display: block; margin-top: 16px; }
     .back:hover { color: var(--forest); }
 
-    /* PANEL */
+    /* PANNEAU */
     .panel { background: var(--cream); min-height: 100vh; }
     .panel-header {
       background: var(--forest); padding: 16px 28px;
@@ -77,12 +82,15 @@
     .hbtn:hover { background: rgba(255,255,255,.12); }
     .hbtn-red { border-color: rgba(192,57,43,.6); color: #e57373; }
     .hbtn-red:hover { background: rgba(192,57,43,.15); }
+    button:disabled { opacity: .4; cursor: not-allowed; }
 
     .content { max-width: 860px; margin: 0 auto; padding: 36px 20px; display: flex; flex-direction: column; gap: 28px; }
 
     .card { background: #fff; border-radius: 14px; padding: 28px 32px; box-shadow: 0 2px 14px rgba(0,0,0,.07); }
     .card h2 { font-family: var(--font-h); font-size: 1.15rem; color: var(--forest); margin-bottom: 20px; }
     label { display: flex; flex-direction: column; gap: 5px; font-size: .76rem; color: #777; font-weight: 500; margin-bottom: 12px; }
+    .help { font-size: .8rem; color: #666; line-height: 1.6; margin-bottom: 16px; }
+    .help code, .notice code { background: rgba(0,0,0,.08); padding: 2px 6px; border-radius: 4px; font-size: .76rem; }
 
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
@@ -94,12 +102,25 @@
     }
     .save-btn:hover { background: #3d6354; }
 
+    .code {
+      margin: 14px 0 10px; padding: 12px 14px;
+      background: #f4f1ea; border: 1px solid #e0dbd2; border-radius: 8px;
+      font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .78rem;
+      white-space: pre-wrap; word-break: break-all; color: #333;
+    }
+
     .notice {
       background: #fff8e1; border: 1px solid #ffe082;
       border-radius: 10px; padding: 15px 20px;
       font-size: .8rem; color: #5c4a00; line-height: 1.65;
     }
-    .notice code { background: rgba(0,0,0,.08); padding: 2px 6px; border-radius: 4px; font-size: .76rem; }
+
+    .status {
+      border-radius: 10px; padding: 13px 18px;
+      font-size: .82rem; line-height: 1.6;
+      background: #e8f0ec; color: var(--forest); border: 1px solid #c8dbd1;
+    }
+    .status.error { background: #fdecea; color: #8e2b20; border-color: #f5c6c0; }
 
     .preview-box {
       border: 1.5px solid #e8e2d8; border-radius: 12px;
@@ -109,7 +130,8 @@
     .p-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .tag { background: rgba(45,74,62,.08); color: var(--forest); border-radius: 100px; padding: 3px 10px; font-size: .62rem; font-weight: 500; text-transform: uppercase; }
     .p-title { font-family: var(--font-h); font-size: 1.3rem; color: var(--forest); margin-bottom: 10px; }
-    .p-body { font-size: .88rem; color: #555; line-height: 1.75; }
+    /* pre-line : affiche les retours à la ligne comme sur le plateau */
+    .p-body { font-size: .88rem; color: #555; line-height: 1.75; white-space: pre-line; }
 
     .hidden { display: none !important; }
     @media (max-width:600px) { .grid2 { grid-template-columns: 1fr; } .panel-header { gap: 8px; } }
@@ -122,51 +144,61 @@
   <div class="login-card">
     <div class="mono">TC</div>
     <h2>Administration</h2>
-    <p>Accès réservé à Thibaut Casimir</p>
-    <input type="password" id="pwd" placeholder="Mot de passe" />
-    <button class="btn btn-green" id="login-btn">Accéder</button>
-    <p class="err hidden" id="err">Mot de passe incorrect.</p>
+    <p class="intro">Accès réservé à Thibaut Casimir</p>
+    <input type="password" id="pwd" placeholder="Mot de passe" aria-label="Mot de passe" autocomplete="current-password" />
+    <button type="button" class="btn btn-green" id="login-btn">Accéder</button>
+    <p class="err hidden" id="err" role="alert">Mot de passe incorrect.</p>
     <a href="index.html" class="back">← Retour au plateau</a>
   </div>
 </div>
 
-<!-- PANEL ADMIN -->
+<!-- PANNEAU D'ADMINISTRATION -->
 <div id="panel" class="panel hidden">
 
   <div class="panel-header">
-    <div class="mono" style="width:40px;height:40px;font-size:1rem;">TC</div>
+    <div class="mono mono-sm">TC</div>
     <h1>Tableau de bord — Édition du plateau</h1>
-    <button class="hbtn" id="btn-export">⬇ Exporter HTML</button>
+    <button type="button" class="hbtn" id="btn-copy">📋 Copier le code</button>
+    <button type="button" class="hbtn" id="btn-export">⬇ Exporter index.html</button>
     <a href="index.html" class="hbtn">← Voir le plateau</a>
-    <button class="hbtn hbtn-red" id="btn-logout">Déconnexion</button>
+    <button type="button" class="hbtn hbtn-red" id="btn-logout">Déconnexion</button>
   </div>
 
   <div class="content">
 
+    <!-- État du chargement -->
+    <div class="status hidden" id="status" role="status"></div>
+
     <!-- Mot de passe -->
     <div class="card">
       <h2>🔒 Mot de passe</h2>
-      <label>Nouveau mot de passe admin
-        <input type="password" id="new-pwd" placeholder="Laisser vide pour ne pas changer" />
-      </label>
-      <button class="save-btn" id="btn-save-pwd">Enregistrer</button>
+      <p class="help">Le mot de passe n’est plus écrit dans le code : seule son empreinte y figure. Pour le changer, générez la nouvelle ligne ci-dessous, puis, sur GitHub, remplacez la ligne <code>const ADMIN_HASH = …</code> dans <code>admin.html</code>.</p>
+      <div class="grid2">
+        <label>Nouveau mot de passe <input type="password" id="new-pwd" autocomplete="new-password" /></label>
+        <label>Confirmation <input type="password" id="new-pwd2" autocomplete="new-password" /></label>
+      </div>
+      <button type="button" class="save-btn" id="btn-hash">Générer la ligne à coller</button>
+      <div id="hash-out" class="hidden">
+        <pre class="code" id="hash-line"></pre>
+        <button type="button" class="save-btn" id="btn-copy-hash">📋 Copier la ligne</button>
+      </div>
     </div>
 
     <!-- Éditeur de cases -->
     <div class="card">
       <h2>🃏 Contenu des cases</h2>
-      <label>Sélectionner une case
+      <label>Sélectionner une case (numérotées dans l’ordre du plateau)
         <select id="case-select"></select>
       </label>
       <div id="editor">
         <div class="grid2">
           <label>Icône (emoji) <input type="text" id="e-icon" /></label>
-          <label>Label court <input type="text" id="e-label" /></label>
+          <label>Libellé court (affiché dans la barre de jeu) <input type="text" id="e-label" /></label>
         </div>
         <label>Titre de la vignette <input type="text" id="e-titre" /></label>
-        <label>Contenu <textarea id="e-contenu" rows="5"></textarea></label>
+        <label>Contenu (un retour à la ligne = une nouvelle ligne sur le plateau) <textarea id="e-contenu" rows="7"></textarea></label>
         <label>Tags (séparés par des virgules) <input type="text" id="e-tags" /></label>
-        <button class="save-btn" id="btn-save-case">💾 Enregistrer cette case</button>
+        <button type="button" class="save-btn" id="btn-save-case">💾 Enregistrer cette case</button>
       </div>
     </div>
 
@@ -183,10 +215,12 @@
 
     <div class="notice">
       <strong>Comment publier vos modifications ?</strong><br>
-      1. Cliquez sur <strong>« Exporter HTML »</strong> → un fichier <code>index.html</code> se télécharge.<br>
-      2. Dans GitHub, ouvrez votre dépôt → cliquez sur <code>index.html</code> → icône crayon (modifier).<br>
-      3. Sélectionnez tout le contenu du fichier (<code>Ctrl+A</code>) → collez le contenu du fichier téléchargé.<br>
-      4. Cliquez <strong>Commit changes</strong>. Le site se met à jour en ~2 minutes.
+      « Enregistrer cette case » garde vos modifications dans ce navigateur uniquement : rien n’est publié tant que vous n’avez pas fait les étapes suivantes.<br><br>
+      1. Cliquez sur <strong>« 📋 Copier le code »</strong>.<br>
+      2. Sur GitHub, ouvrez votre dépôt, cliquez sur <code>index.html</code>, puis sur l’icône crayon (modifier).<br>
+      3. Sélectionnez tout le contenu (<code>Ctrl+A</code> ou <code>Cmd+A</code>) et collez (<code>Ctrl+V</code> ou <code>Cmd+V</code>).<br>
+      4. Cliquez sur <strong>Commit changes</strong>. Le site se met à jour en une à deux minutes.<br><br>
+      Autre possibilité : <strong>« ⬇ Exporter index.html »</strong>, puis sur GitHub <strong>Add file → Upload files</strong> et déposez le fichier téléchargé. Il remplace l’ancien sans que vous ayez besoin de l’ouvrir.
     </div>
 
   </div>
@@ -194,159 +228,270 @@
 
 <script>
 /* ════════════════════════════════════════
-   DONNÉES — copie locale (modifiée par l'admin)
-   Doit correspondre exactement au bloc CASES
-   dans index.html
+   CONFIGURATION
+   Le mot de passe n'est pas stocké : seule son empreinte SHA-256 l'est.
+   Pour le changer, utilisez la carte « Mot de passe » du tableau de bord.
+   Rappel : cette page ne peut rien modifier en ligne. Seul votre compte
+   GitHub permet de publier ; c'est lui qui protège réellement le site.
 ════════════════════════════════════════ */
-let DATA = {
-  depart:       { icon:"🚩", label:"DÉPART",         titre:"Chaque parcours commence par un choix.", contenu:"Bienvenue sur le plateau de Thibaut Casimir. Ce jeu interactif retrace mon parcours RH, mes convictions et ma vision du métier. Lancez le dé pour explorer.", tags:["Parcours","Introduction"] },
-  alternance1:  { icon:"💼", label:"ALTERNANCE",      titre:"Learning Business Partner — Airbus", contenu:"Mon alternance chez Airbus m'a plongé au cœur d'une fonction RH stratégique. J'ai accompagné des managers dans l'identification des besoins de développement, conçu des parcours de formation et mesuré l'impact sur la performance collective.", tags:["Alternance","Airbus","L&D"] },
-  alternance2:  { icon:"💼", label:"ALTERNANCE",      titre:"Learning Business Partner — Airbus (suite)", contenu:"En deuxième année, j'ai élargi mon périmètre : pilotage de projets RH transverses, animation de communautés apprenantes et contribution à la digitalisation des parcours de développement.", tags:["Alternance","Airbus","Digital RH"] },
-  references1:  { icon:"👤", label:"RÉFÉRENCES",      titre:"Personnalités qui m'inspirent", contenu:"Dave Ulrich pour sa vision systémique du Business Partner RH. Edgar Schein pour sa lecture de la culture organisationnelle. Simon Sinek pour l'ancrage du sens dans le leadership.", tags:["Références","Leadership"] },
-  references2:  { icon:"👤", label:"RÉFÉRENCES",      titre:"Personnalités qui m'inspirent", contenu:"Brené Brown pour l'importance de la vulnérabilité dans le leadership. Adam Grant pour sa recherche sur la générosité organisationnelle.", tags:["Références","Psychologie"] },
-  gare1:        { icon:"✈️", label:"GARE 1",          titre:"Voyages et ouverture culturelle", contenu:"Chaque voyage est une école. Mes expériences à l'étranger ont renforcé mon intelligence interculturelle et ma capacité à naviguer dans la diversité.", tags:["Voyage","Culture"] },
-  gare2:        { icon:"✈️", label:"GARE 2",          titre:"Voyages et ouverture culturelle", contenu:"L'ouverture internationale ne se limite pas aux voyages : c'est une façon d'habiter le monde professionnel.", tags:["Voyage","International"] },
-  gare3:        { icon:"✈️", label:"GARE 3",          titre:"Voyages et ouverture culturelle", contenu:"Chaque territoire traversé a enrichi ma compréhension des pratiques RH locales et des différences de management selon les contextes culturels.", tags:["Voyage","Management interculturel"] },
-  gare4:        { icon:"✈️", label:"GARE 4",          titre:"Voyages et ouverture culturelle", contenu:"La dernière escale. Ces voyages représentent la synthèse de mon ouverture au monde : une curiosité permanente qui alimente mon regard sur les organisations.", tags:["Voyage","Synthèse"] },
-  decision:     { icon:"🛤️", label:"DÉCISION DE VIE", titre:"Ces choix personnels qui ont transformé mon parcours.", contenu:"Choisir le Master RH après une L3 de psychologie, rejoindre Airbus en alternance : chaque décision a été un pari stratégique sur moi-même.", tags:["Choix","Stratégie personnelle"] },
-  personnalite1:{ icon:"🧠", label:"PERSONNALITÉ",    titre:"Traits au service de la performance", contenu:"Curiosité intellectuelle, orientation résultats, sens de l'écoute et capacité à structurer la complexité sont les traits qui me définissent.", tags:["Personnalité","Softskills"] },
-  personnalite2:{ icon:"🧠", label:"PERSONNALITÉ",    titre:"Traits au service de la performance", contenu:"Ma capacité à fédérer, à créer du lien et à maintenir une vision long terme dans des contextes d'incertitude est un atout central.", tags:["Leadership","Vision"] },
-  master1:      { icon:"🎓", label:"MASTER RH",       titre:"Projets, apprentissages et compétences RH", contenu:"Mon Master m'a permis de maîtriser les fondamentaux du droit social, de la GPEC, du recrutement stratégique et de la conduite du changement.", tags:["Master","Compétences RH"] },
-  master2:      { icon:"🎓", label:"MASTER RH",       titre:"Projets, apprentissages et compétences RH", contenu:"Les mémoires, études de cas et travaux de groupe ont développé ma capacité à diagnostiquer des problématiques RH complexes.", tags:["Master","Diagnostic RH"] },
-  contact:      { icon:"📬", label:"CONTACT",         titre:"Échangeons pour construire la suite.", contenu:"Vous souhaitez échanger sur un projet RH, une opportunité ? Je suis disponible. LinkedIn : [ton lien] | Email : [ton email]", tags:["Contact","Réseau"] },
-  travail1:     { icon:"💼", label:"TRAVAIL",         titre:"Résultats professionnels & reprise scolaire", contenu:"Après une première expérience professionnelle, j'ai fait le choix stratégique de reprendre des études pour monter en compétence.", tags:["Expérience","Développement"] },
-  travail2:     { icon:"💼", label:"TRAVAIL",         titre:"Résultats professionnels & reprise scolaire", contenu:"Chaque poste occupé a été l'occasion de développer une expertise terrain que la théorie seule ne peut donner.", tags:["Résultats","Performance"] },
-  hobbies1:     { icon:"🧩", label:"HOBBIES",         titre:"Défis personnels, leviers professionnels", contenu:"Sport collectif, lecture, projets associatifs : mes loisirs nourrissent mes compétences professionnelles.", tags:["Hobbies","Transfert"] },
-  hobbies2:     { icon:"🧩", label:"HOBBIES",         titre:"Défis personnels, leviers professionnels", contenu:"S'engager dans des défis personnels exigeants développe la maîtrise de soi et la gestion de l'incertitude.", tags:["Défi","Résilience"] },
-  vision:       { icon:"🗺️", label:"VISION RH",       titre:"Ma boussole RH pour demain", contenu:"Je crois en un RH stratégique, ancré dans la data, orienté impact humain et organisationnel. Ma vision : être un Business Partner qui réconcilie performance économique et épanouissement.", tags:["Vision","Stratégie RH"] },
-  ouvrages1:    { icon:"📚", label:"OUVRAGES",        titre:"Lectures qui structurent", contenu:"« The HR Value Proposition » — Dave Ulrich. « Organizational Culture and Leadership » — Edgar Schein. « Thinking Fast and Slow » — Daniel Kahneman.", tags:["Lecture","Références"] },
-  ouvrages2:    { icon:"📚", label:"OUVRAGES",        titre:"Lectures qui structurent", contenu:"« Drive » — Daniel Pink. « Good to Great » — Jim Collins. « Le Manager Minute » — Ken Blanchard.", tags:["Lecture","Management"] },
-  engagement1:  { icon:"🌱", label:"ENGAGEMENT",      titre:"Mes moteurs d'impact professionnel", contenu:"L'équité, le développement des talents et la transformation organisationnelle sont mes trois moteurs.", tags:["Engagement","Valeurs"] },
-  engagement2:  { icon:"🌱", label:"ENGAGEMENT",      titre:"Mes moteurs d'impact professionnel", contenu:"Au-delà du poste, ce qui me motive c'est l'impact : accompagner une transformation culturelle, aider un manager à mieux piloter son équipe.", tags:["Engagement","Impact RH"] }
+const SALT = "plateau-rh-tc|";
+const ADMIN_HASH = "d898b010498c27dd372771440a9841b7517aeb10d1ff53e6e4ecedd68e160398";
+
+/* Le contenu n'est plus recopié ici : il est lu directement dans index.html en ligne.
+   Il ne peut donc plus y avoir d'écart entre l'administration et le plateau. */
+const CASES_RE  = /const CASES = (\{[\s\S]*?\n\});/;
+const ORDER_RE  = /const ORDER = (\[[\s\S]*?\]);/;
+const DRAFT_KEY = "plateau_brouillon";
+
+let SITE_HTML = "";   // index.html tel que publié
+let DATA = null;      // contenu des cases en cours d'édition
+let ORDER = [];       // ordre des cases sur le plateau
+let currentId = null;
+
+const $ = id => document.getElementById(id);
+
+/* Stockage local protégé (navigation privée, stockage bloqué…) */
+const store = {
+  get(k)    { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+  del(k)    { try { localStorage.removeItem(k); } catch (e) {} }
 };
+store.del("admin_pwd"); // ancien mot de passe stocké en clair par la version précédente
 
-const ORDER = ["depart","references2","alternance2","gare1","references1","alternance1","decision","personnalite2","master2","gare2","personnalite1","master1","contact","travail1","hobbies1","gare3","travail2","hobbies2","vision","ouvrages1","engagement1","gare4","ouvrages2","engagement2"];
-
-let ADMIN_PWD = "TC2024admin";
-let currentId = ORDER[0];
-
-/* ── AUTH ── */
-document.getElementById("login-btn").addEventListener("click", login);
-document.getElementById("pwd").addEventListener("keydown", e => { if(e.key==="Enter") login(); });
-
-function login() {
-  const stored = localStorage.getItem("admin_pwd");
-  const pwd = stored || ADMIN_PWD;
-  if (document.getElementById("pwd").value === pwd) {
-    document.getElementById("login").classList.add("hidden");
-    document.getElementById("panel").classList.remove("hidden");
-    initPanel();
-  } else {
-    document.getElementById("err").classList.remove("hidden");
-    document.getElementById("pwd").value = "";
-  }
+async function sha256(txt) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
+  return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, "0")).join("");
 }
-document.getElementById("btn-logout").addEventListener("click", () => {
-  document.getElementById("panel").classList.add("hidden");
-  document.getElementById("login").classList.remove("hidden");
-  document.getElementById("pwd").value = "";
-});
 
-/* ── PANEL ── */
-function initPanel() {
-  // Charger données locales si existantes
-  const stored = localStorage.getItem("plateau_cases");
-  if (stored) try { DATA = JSON.parse(stored); } catch(e) {}
+/* ── MESSAGES ── */
+function toast(msg, isError) {
+  const el = document.createElement("div");
+  el.setAttribute("role", "status");
+  el.style.cssText = "position:fixed;bottom:24px;right:24px;max-width:min(420px,90vw);color:#fff;padding:13px 20px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.85rem;line-height:1.5;box-shadow:0 8px 28px rgba(0,0,0,.25);z-index:9999;background:" + (isError ? "#a93226" : "#2d4a3e") + ";";
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), isError ? 6000 : 3500);
+}
 
-  const sel = document.getElementById("case-select");
+function setStatus(msg, isError) {
+  const el = $("status");
+  el.textContent = msg || "";
+  el.classList.toggle("error", !!isError);
+  el.classList.toggle("hidden", !msg);
+}
+
+function setEditing(on) {
+  ["btn-copy", "btn-export", "btn-save-case", "case-select"].forEach(id => { $(id).disabled = !on; });
+}
+
+/* ── CONNEXION ── */
+async function login() {
+  const err = $("err");
+  err.classList.add("hidden");
+  if (!window.crypto || !crypto.subtle) {
+    err.textContent = "Cette page doit être ouverte depuis votre site en ligne (adresse en https).";
+    err.classList.remove("hidden");
+    return;
+  }
+  const ok = (await sha256(SALT + $("pwd").value)) === ADMIN_HASH;
+  $("pwd").value = "";
+  if (!ok) {
+    err.textContent = "Mot de passe incorrect.";
+    err.classList.remove("hidden");
+    return;
+  }
+  $("login").classList.add("hidden");
+  $("panel").classList.remove("hidden");
+  loadSite();
+}
+
+function logout() {
+  $("panel").classList.add("hidden");
+  $("login").classList.remove("hidden");
+  $("pwd").value = "";
+  $("err").classList.add("hidden");
+}
+
+/* ── CHARGEMENT DU CONTENU PUBLIÉ ── */
+async function loadSite() {
+  setEditing(false);
+  setStatus("Chargement du contenu publié…");
+  let site;
+  try {
+    const r = await fetch("index.html", { cache: "no-store" });
+    if (!r.ok) throw new Error("erreur " + r.status);
+    SITE_HTML = await r.text();
+    const mCases = SITE_HTML.match(CASES_RE);
+    if (!mCases) throw new Error("bloc « const CASES » introuvable");
+    site = JSON.parse(mCases[1]);
+    const mOrder = SITE_HTML.match(ORDER_RE);
+    ORDER = mOrder ? JSON.parse(mOrder[1]) : Object.keys(site);
+  } catch (e) {
+    SITE_HTML = "";
+    setStatus("Impossible de lire index.html (" + e.message + "). Ouvrez cette page depuis votre site en ligne (adresse en github.io), pas depuis un fichier de votre ordinateur.", true);
+    return;
+  }
+
+  DATA = site;
+  const draft = store.get(DRAFT_KEY);
+  if (draft && draft !== JSON.stringify(site)) {
+    const resume = confirm("Un brouillon non publié existe dans ce navigateur.\n\nOK : reprendre le brouillon\nAnnuler : repartir du contenu publié (le brouillon sera supprimé)");
+    if (resume) {
+      try { DATA = JSON.parse(draft); } catch (e) { DATA = site; }
+    } else {
+      store.del(DRAFT_KEY);
+    }
+  }
+
+  fillSelect();
+  loadEditor(ORDER[0]);
+  setEditing(true);
+  setStatus("");
+}
+
+/* ── LISTE DES CASES ── */
+function optionText(id) {
+  const d = DATA[id] || {};
+  const n = String(ORDER.indexOf(id)).padStart(2, "0");
+  const t = d.titre || "";
+  const titre = t.length > 45 ? t.slice(0, 44) + "…" : t;
+  return `${n} · ${d.icon || ""} ${d.label || id} — ${titre}`;
+}
+
+function fillSelect() {
+  const sel = $("case-select");
   sel.innerHTML = "";
   ORDER.forEach(id => {
     const o = document.createElement("option");
     o.value = id;
-    o.textContent = `${DATA[id]?.icon||""} ${DATA[id]?.label||id}`;
+    o.textContent = optionText(id);
     sel.appendChild(o);
   });
-  sel.addEventListener("change", () => { saveCurrent(); loadEditor(sel.value); });
-  loadEditor(ORDER[0]);
-
-  // Live preview
-  ["e-icon","e-titre","e-contenu","e-tags"].forEach(id => {
-    document.getElementById(id).addEventListener("input", updatePreview);
-  });
-
-  document.getElementById("btn-save-case").addEventListener("click", () => {
-    saveCurrent();
-    localStorage.setItem("plateau_cases", JSON.stringify(DATA));
-    toast("✅ Case enregistrée");
-  });
-
-  document.getElementById("btn-save-pwd").addEventListener("click", () => {
-    const v = document.getElementById("new-pwd").value.trim();
-    if (v) { localStorage.setItem("admin_pwd", v); toast("✅ Mot de passe mis à jour"); document.getElementById("new-pwd").value = ""; }
-  });
-
-  document.getElementById("btn-export").addEventListener("click", exportHTML);
 }
 
+function refreshOption(id) {
+  const o = $("case-select").querySelector(`option[value="${id}"]`);
+  if (o) o.textContent = optionText(id);
+}
+
+/* ── ÉDITEUR ── */
 function loadEditor(id) {
   currentId = id;
+  $("case-select").value = id;
   const d = DATA[id] || {};
-  document.getElementById("e-icon").value    = d.icon || "";
-  document.getElementById("e-label").value   = d.label || "";
-  document.getElementById("e-titre").value   = d.titre || "";
-  document.getElementById("e-contenu").value = d.contenu || "";
-  document.getElementById("e-tags").value    = (d.tags||[]).join(", ");
+  $("e-icon").value    = d.icon || "";
+  $("e-label").value   = d.label || "";
+  $("e-titre").value   = d.titre || "";
+  $("e-contenu").value = d.contenu || "";
+  $("e-tags").value    = (d.tags || []).join(", ");
   updatePreview();
 }
 
 function saveCurrent() {
+  if (!DATA || !currentId) return;
   if (!DATA[currentId]) DATA[currentId] = {};
-  DATA[currentId].icon    = document.getElementById("e-icon").value.trim();
-  DATA[currentId].label   = document.getElementById("e-label").value.trim();
-  DATA[currentId].titre   = document.getElementById("e-titre").value.trim();
-  DATA[currentId].contenu = document.getElementById("e-contenu").value.trim();
-  DATA[currentId].tags    = document.getElementById("e-tags").value.split(",").map(t=>t.trim()).filter(Boolean);
+  const d = DATA[currentId];
+  d.icon    = $("e-icon").value.trim();
+  d.label   = $("e-label").value.trim();
+  d.titre   = $("e-titre").value.trim();
+  d.contenu = $("e-contenu").value.trim();
+  d.tags    = $("e-tags").value.split(",").map(t => t.trim()).filter(Boolean);
+  refreshOption(currentId);
+}
+
+function saveDraft() {
+  saveCurrent();
+  return store.set(DRAFT_KEY, JSON.stringify(DATA));
 }
 
 function updatePreview() {
-  document.getElementById("p-icon").textContent  = document.getElementById("e-icon").value || "•";
-  document.getElementById("p-title").textContent = document.getElementById("e-titre").value || "(titre)";
-  document.getElementById("p-body").textContent  = document.getElementById("e-contenu").value || "(contenu)";
-  const tags = document.getElementById("e-tags").value.split(",").map(t=>t.trim()).filter(Boolean);
-  const el = document.getElementById("p-tags");
+  $("p-icon").textContent  = $("e-icon").value || "•";
+  $("p-title").textContent = $("e-titre").value || "(titre)";
+  $("p-body").textContent  = $("e-contenu").value || "(contenu)";
+  const el = $("p-tags");
   el.innerHTML = "";
-  tags.forEach(t => { const s=document.createElement("span"); s.className="tag"; s.textContent=t; el.appendChild(s); });
+  $("e-tags").value.split(",").map(t => t.trim()).filter(Boolean).forEach(t => {
+    const s = document.createElement("span");
+    s.className = "tag"; s.textContent = t;
+    el.appendChild(s);
+  });
 }
 
-/* ── EXPORT HTML ── */
+/* ── PRODUCTION DU NOUVEL index.html ── */
+function buildIndex() {
+  if (!SITE_HTML || !DATA) throw new Error("contenu publié non chargé");
+  saveDraft();
+  /* "<\/" évite qu'un texte contenant une balise de fin de script ne casse la page */
+  const json = JSON.stringify(DATA, null, 2).replace(/<\//g, "<\\/");
+  /* Fonction de remplacement : un "$" dans un texte ne peut pas corrompre le résultat */
+  return SITE_HTML.replace(CASES_RE, () => "const CASES = " + json + ";");
+}
+
+async function copyHTML() {
+  let html;
+  try { html = buildIndex(); } catch (e) { toast("❌ " + e.message, true); return; }
+  try {
+    await navigator.clipboard.writeText(html);
+    toast("📋 Code copié : collez-le dans index.html sur GitHub.");
+  } catch (e) {
+    toast("❌ Copie refusée par le navigateur. Utilisez « Exporter index.html ».", true);
+  }
+}
+
 function exportHTML() {
-  saveCurrent();
-  localStorage.setItem("plateau_cases", JSON.stringify(DATA));
-
-  // Récupérer index.html via fetch et remplacer le bloc CASES
-  fetch("index.html")
-    .then(r => r.text())
-    .then(html => {
-      const newCases = "const CASES = " + JSON.stringify(DATA, null, 2) + ";";
-      const updated = html.replace(/const CASES = \{[\s\S]*?\};/, newCases);
-      const blob = new Blob([updated], {type:"text/html"});
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "index.html";
-      a.click();
-      URL.revokeObjectURL(a.href);
-      toast("⬇ index.html exporté — remplacez-le sur GitHub");
-    });
+  let html;
+  try { html = buildIndex(); } catch (e) { toast("❌ " + e.message, true); return; }
+  const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "index.html";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  /* Révocation différée : immédiate, elle peut annuler le téléchargement (Firefox, Safari) */
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  toast("⬇ index.html téléchargé : déposez-le sur GitHub (Add file → Upload files).");
 }
 
-/* ── TOAST ── */
-function toast(msg) {
-  const el = document.createElement("div");
-  el.style.cssText = "position:fixed;bottom:24px;right:24px;background:#2d4a3e;color:#fff;padding:13px 20px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.85rem;box-shadow:0 8px 28px rgba(0,0,0,.25);z-index:9999;";
-  el.textContent = msg;
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 3000);
+/* ── MOT DE PASSE ── */
+async function makeHashLine() {
+  const a = $("new-pwd").value, b = $("new-pwd2").value;
+  if (a.length < 10) { toast("❌ Choisissez au moins 10 caractères.", true); return; }
+  if (a !== b)       { toast("❌ Les deux saisies ne correspondent pas.", true); return; }
+  $("hash-line").textContent = `const ADMIN_HASH = "${await sha256(SALT + a)}";`;
+  $("hash-out").classList.remove("hidden");
+  $("new-pwd").value = "";
+  $("new-pwd2").value = "";
 }
+
+async function copyHashLine() {
+  try {
+    await navigator.clipboard.writeText($("hash-line").textContent);
+    toast("📋 Ligne copiée : remplacez la ligne const ADMIN_HASH dans admin.html sur GitHub.");
+  } catch (e) {
+    toast("❌ Copie refusée : sélectionnez la ligne à la main.", true);
+  }
+}
+
+/* ── ÉVÉNEMENTS (branchés une seule fois : avant, chaque reconnexion les dupliquait) ── */
+$("login-btn").addEventListener("click", login);
+$("pwd").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+$("btn-logout").addEventListener("click", logout);
+
+$("case-select").addEventListener("change", e => { saveCurrent(); loadEditor(e.target.value); });
+["e-icon", "e-titre", "e-contenu", "e-tags"].forEach(id => $(id).addEventListener("input", updatePreview));
+
+$("btn-save-case").addEventListener("click", () => {
+  if (saveDraft()) toast("✅ Case enregistrée dans ce navigateur (pas encore publiée).");
+  else toast("❌ Enregistrement local impossible (navigation privée ?). Publiez directement avec « Copier le code ».", true);
+});
+
+$("btn-copy").addEventListener("click", copyHTML);
+$("btn-export").addEventListener("click", exportHTML);
+$("btn-hash").addEventListener("click", makeHashLine);
+$("btn-copy-hash").addEventListener("click", copyHashLine);
+
+setEditing(false);
 </script>
 </body>
 </html>
