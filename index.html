@@ -201,6 +201,24 @@
       50%      { box-shadow: inset 0 0 0 2.5px var(--gold), 0 0 22px rgba(201,168,76,.65); }
     }
 
+    /* ── BOUTON « LANCER LE DÉ » DESSINÉ AU CENTRE DU PLATEAU ── */
+    .board-roll {
+      position: absolute;
+      z-index: 15;
+      border: none;
+      background: transparent;
+      border-radius: 100px;
+      cursor: pointer;
+      transition: box-shadow var(--ease), transform var(--ease);
+    }
+    .board-roll:hover,
+    .board-roll:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(201,168,76,.9), 0 0 22px rgba(201,168,76,.55);
+    }
+    .board-roll:active { transform: scale(.97); }
+    .board-roll:disabled { cursor: wait; box-shadow: none; }
+
     /* ── PION ── */
     #pawn {
       position: absolute;
@@ -402,6 +420,9 @@
     <div class="hs" data-id="gare4"          style="left:75.64%;top:45.44%;width:13.29%;height:9.31%"></div>
     <div class="hs" data-id="ouvrages2"      style="left:75.64%;top:54.75%;width:13.29%;height:9.01%"></div>
     <div class="hs" data-id="engagement2"    style="left:75.64%;top:63.76%;width:13.29%;height:9.43%"></div>
+
+    <!-- BOUTON « LANCER LE DÉ » DESSINÉ AU CENTRE DU PLATEAU (mesuré sur board.png) -->
+    <button type="button" class="board-roll" id="board-roll" aria-label="Lancer le dé" style="left:40.85%;top:53.30%;width:17.48%;height:3.85%"></button>
 
     <!-- PION — invisible au chargement -->
     <div id="pawn">🎯</div>
@@ -763,6 +784,7 @@ function updateProg() {
 /* ── DÉ ── */
 function setRollEnabled(on) {
   document.getElementById("btn-roll").disabled = !on;
+  document.getElementById("board-roll").disabled = !on;
 }
 
 function roll() {
@@ -849,6 +871,7 @@ function init() {
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 
   document.getElementById("btn-roll").addEventListener("click", roll);
+  document.getElementById("board-roll").addEventListener("click", roll);
   document.getElementById("btn-reset").addEventListener("click", reset);
 
   /* Pion positionné sur DÉPART à l'initialisation, mais invisible */
